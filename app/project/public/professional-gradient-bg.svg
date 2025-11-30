@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" fill="none">
+  <defs>
+    <linearGradient id="professionalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8fafc;stop-opacity:0.9" />
+      <stop offset="25%" style="stop-color:#f1f5f9;stop-opacity:0.8" />
+      <stop offset="50%" style="stop-color:#e2e8f0;stop-opacity:0.7" />
+      <stop offset="75%" style="stop-color:#cbd5e1;stop-opacity:0.6" />
+      <stop offset="100%" style="stop-color:#94a3b8;stop-opacity:0.5" />
+    </linearGradient>
+    
+    <radialGradient id="spotLight1" cx="20%" cy="30%" r="40%">
+      <stop offset="0%" style="stop-color:#0d9488;stop-opacity:0.1" />
+      <stop offset="100%" style="stop-color:#0d9488;stop-opacity:0" />
+    </radialGradient>
+    
+    <radialGradient id="spotLight2" cx="80%" cy="70%" r="35%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:0.08" />
+      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:0" />
+    </radialGradient>
+    
+    <pattern id="professionalGrid" patternUnits="userSpaceOnUse" width="60" height="60">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#0d9488" stroke-width="0.5" opacity="0.1"/>
+      <circle cx="30" cy="30" r="1" fill="#14b8a6" opacity="0.15"/>
+    </pattern>
+    
+    <pattern id="subtleTexture" patternUnits="userSpaceOnUse" width="4" height="4">
+      <rect width="4" height="4" fill="#ffffff" opacity="0.02"/>
+      <rect x="0" y="0" width="2" height="2" fill="#f1f5f9" opacity="0.03"/>
+      <rect x="2" y="2" width="2" height="2" fill="#f1f5f9" opacity="0.03"/>
+    </pattern>
+  </defs>
+  
+  <rect width="1000" height="600" fill="url(#professionalGrad)"/>
+  <rect width="1000" height="600" fill="url(#spotLight1)"/>
+  <rect width="1000" height="600" fill="url(#spotLight2)"/>
+  <rect width="1000" height="600" fill="url(#professionalGrid)"/>
+  <rect width="1000" height="600" fill="url(#subtleTexture)"/>
+  
+  <!-- Subtle geometric elements -->
+  <g opacity="0.03">
+    <polygon points="100,100 150,80 200,100 180,150 120,150" fill="#0d9488"/>
+    <polygon points="800,200 850,180 900,200 880,250 820,250" fill="#14b8a6"/>
+    <polygon points="300,400 350,380 400,400 380,450 320,450" fill="#06b6d4"/>
+    <polygon points="700,500 750,480 800,500 780,550 720,550" fill="#3b82f6"/>
+  </g>
+  
+  <!-- Professional accent lines -->
+  <g stroke="#0d9488" stroke-width="1" opacity="0.08" fill="none">
+    <path d="M0 150 Q250 100 500 150 T1000 150"/>
+    <path d="M0 300 Q250 250 500 300 T1000 300"/>
+    <path d="M0 450 Q250 400 500 450 T1000 450"/>
+  </g>
+</svg>

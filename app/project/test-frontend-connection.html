@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supabase Frontend Test</title>
+</head>
+<body>
+    <h1>Supabase Connection Test</h1>
+    <button onclick="testConnection()">Test Connection</button>
+    <div id="result"></div>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.skypack.dev/@supabase/supabase-js'
+        
+        const supabase = createClient(
+            'https://aefzcagihdneycpqtqfk.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlZnpjYWdpaGRuZXljcHF0cWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE2ODc3NjEsImV4cCI6MjA3NzI2Mzc2MX0.eqzdiHl0XyXZQTYizlag8ApyogyguntgJV5BEQD6TKE'
+        )
+        
+        window.testConnection = async function() {
+            const result = document.getElementById('result')
+            result.innerHTML = 'Testing...'
+            
+            try {
+                const { data, error } = await supabase.from('users').select('*').limit(1)
+                
+                if (error) {
+                    result.innerHTML = `❌ Error: ${error.message}`
+                } else {
+                    result.innerHTML = `✅ Success! Connected to Supabase. Found ${data.length} users.`
+                }
+            } catch (err) {
+                result.innerHTML = `❌ Connection failed: ${err.message}`
+            }
+        }
+    </script>
+</body>
+</html>

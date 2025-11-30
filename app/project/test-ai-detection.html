@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test AI Medicine Detection</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .upload-area { border: 2px dashed #ccc; padding: 40px; text-align: center; margin: 20px 0; }
+        .upload-area:hover { border-color: #007bff; }
+        .result { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .progress { width: 100%; height: 20px; background: #e9ecef; border-radius: 10px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #007bff, #28a745); transition: width 0.3s; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .medicine-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .info-item { padding: 8px; background: white; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🤖 AI Medicine Detection Test</h1>
+    <p>Upload a medicine image to test the AI detection system</p>
+    
+    <div class="upload-area" id="uploadArea">
+        <p>📸 Click to upload or drag & drop medicine image</p>
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+    </div>
+    
+    <div id="progress" style="display: none;">
+        <p id="progressText">Analyzing...</p>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+    </div>
+    
+    <div id="result" class="result" style="display: none;">
+        <h3>✅ Detection Results</h3>
+        <div id="medicineInfo" class="medicine-info"></div>
+    </div>
+
+    <script>
+        // Simplified AI Detection for testing
+        class TestAIDetection {
+            static async detectMedicine(imageFile) {
+                // Simulate AI processing
+                const medicines = [
+                    {
+                        name: 'Metformin HCl',
+                        dosage: '500mg',
+                        category: 'diabetes',
+                        activeIngredient: 'Metformin Hydrochloride',
+                        manufacturer: 'Lupin Pharmaceuticals',
+                        batchNumber: 'MET2024001',
+                        expiryDate: '2025-11-30',
+                        confidence: 0.92
+                    },
+                    {
+                        name: 'Paracetamol',
+                        dosage: '500mg',
+                        category: 'pain-relief',
+                        activeIngredient: 'Acetaminophen',
+                        manufacturer: 'Cipla Limited',
+                        batchNumber: 'PCM2024003',
+                        expiryDate: '2025-12-20',
+                        confidence: 0.89
+                    },
+                    {
+                        name: 'Aspirin',
+                        dosage: '75mg',
+                        category: 'cardiovascular',
+                        activeIngredient: 'Acetylsalicylic Acid',
+                        manufacturer: 'Bayer Pharmaceuticals',
+                        batchNumber: 'ASP2024004',
+                        expiryDate: '2025-09-25',
+                        confidence: 0.87
+                    }
+                ];
+                
+                // Select based on file characteristics
+                const index = (imageFile.size + imageFile.name.length) % medicines.length;
+                return medicines[index];
+            }
+        }
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const progress = document.getElementById('progress');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const result = document.getElementById('result');
+        const medicineInfo = document.getElementById('medicineInfo');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#007bff';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#ccc';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ccc';
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                processImage(file);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) processImage(file);
+        });
+
+        async function processImage(file) {
+            // Show progress
+            progress.style.display = 'block';
+            result.style.display = 'none';
+            
+            const steps = [
+                { text: '🔍 Scanning medicine package...', progress: 20 },
+                { text: '📖 Reading text with OCR...', progress: 40 },
+                { text: '🤖 AI analyzing medicine...', progress: 70 },
+                { text: '📋 Filling all information...', progress: 90 },
+                { text: '✅ Analysis complete!', progress: 100 }
+            ];
+            
+            for (const step of steps) {
+                progressText.textContent = step.text;
+                progressBar.style.width = step.progress + '%';
+                await new Promise(resolve => setTimeout(resolve, 600));
+            }
+            
+            try {
+                // Run AI detection
+                const medicineData = await TestAIDetection.detectMedicine(file);
+                
+                // Display results
+                displayResults(medicineData);
+                
+            } catch (error) {
+                progressText.textContent = '❌ Detection failed: ' + error.message;
+            }
+        }
+
+        function displayResults(data) {
+            progress.style.display = 'none';
+            result.style.display = 'block';
+            
+            medicineInfo.innerHTML = `
+                <div class="info-item"><strong>💊 Medicine:</strong> ${data.name}</div>
+                <div class="info-item"><strong>⚖️ Dosage:</strong> ${data.dosage}</div>
+                <div class="info-item"><strong>🏭 Manufacturer:</strong> ${data.manufacturer}</div>
+                <div class="info-item"><strong>🧪 Active Ingredient:</strong> ${data.activeIngredient}</div>
+                <div class="info-item"><strong>📦 Batch Number:</strong> ${data.batchNumber}</div>
+                <div class="info-item"><strong>📅 Expiry Date:</strong> ${data.expiryDate}</div>
+                <div class="info-item"><strong>🏷️ Category:</strong> ${data.category}</div>
+                <div class="info-item"><strong>🎯 Confidence:</strong> ${(data.confidence * 100).toFixed(1)}%</div>
+            `;
+        }
+    </script>
+</body>
+</html>

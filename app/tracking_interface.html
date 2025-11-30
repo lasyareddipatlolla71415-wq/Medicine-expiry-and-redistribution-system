@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Track Your Donated Tablet</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .tracker { border: 1px solid #ddd; padding: 15px; margin: 10px 0; background: #f9f9f9; }
+        .status { color: green; font-weight: bold; }
+        input { padding: 8px; margin: 5px; }
+        button { padding: 8px 15px; background: #28a745; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>Track Your Donated Tablet</h2>
+    
+    <div>
+        <input type="text" id="tracking-id" placeholder="Enter Tracking ID" style="width: 200px;">
+        <button onclick="trackTablet()">Track Location</button>
+    </div>
+    
+    <div id="tracking-result"></div>
+    
+    <h3>Recent Donations</h3>
+    <div id="all-donations"></div>
+
+    <script>
+        // Simulated donation database
+        const donations = {
+            'ABC12345': {
+                tablet: {medicine: 'Paracetamol', quantity: 50},
+                destination: 'Care NGO',
+                address: 'Delhi Main Branch, Sector 15',
+                status: 'Available at NGO',
+                timestamp: '2024-01-15 14:30',
+                current_location: 'Care NGO - Delhi Main Branch'
+            },
+            'XYZ67890': {
+                tablet: {medicine: 'Vitamin D', quantity: 30},
+                destination: 'Health First Medical',
+                address: 'CP Delhi Store',
+                status: 'Available at Medical Store',
+                timestamp: '2024-01-15 16:45',
+                current_location: 'Health First Medical - CP Delhi'
+            }
+        };
+
+        function trackTablet() {
+            const trackingId = document.getElementById('tracking-id').value.toUpperCase();
+            const result = donations[trackingId];
+            
+            if (result) {
+                document.getElementById('tracking-result').innerHTML = `
+                    <div class="tracker">
+                        <h4>Tablet Found!</h4>
+                        <p><strong>Medicine:</strong> ${result.tablet.medicine}</p>
+                        <p><strong>Quantity:</strong> ${result.tablet.quantity}</p>
+                        <p><strong>Current Location:</strong> ${result.current_location}</p>
+                        <p><strong>Address:</strong> ${result.address}</p>
+                        <p class="status">Status: ${result.status}</p>
+                        <p><strong>Donated on:</strong> ${result.timestamp}</p>
+                    </div>
+                `;
+            } else {
+                document.getElementById('tracking-result').innerHTML = 
+                    '<p style="color: red;">Tracking ID not found. Please check and try again.</p>';
+            }
+        }
+
+        function showAllDonations() {
+            let html = '';
+            for (const [id, donation] of Object.entries(donations)) {
+                html += `
+                    <div class="tracker">
+                        <strong>ID: ${id}</strong><br>
+                        ${donation.tablet.medicine} (${donation.tablet.quantity}) → ${donation.destination}<br>
+                        <small>Location: ${donation.current_location}</small>
+                    </div>
+                `;
+            }
+            document.getElementById('all-donations').innerHTML = html;
+        }
+
+        // Show all donations on page load
+        showAllDonations();
+    </script>
+</body>
+</html>

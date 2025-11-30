@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Find Available Tablets</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .tablet-card { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .ngo { background: #e8f5e8; }
+        .medical_store { background: #e8f0ff; }
+        .distance { color: #666; font-size: 0.9em; }
+        button { padding: 10px 15px; background: #007bff; color: white; border: none; cursor: pointer; margin: 5px; }
+        input { padding: 8px; margin: 5px; width: 200px; }
+        .location-btn { background: #28a745; }
+    </style>
+</head>
+<body>
+    <h2>Find Available Tablets Near You</h2>
+    
+    <div>
+        <button class="location-btn" onclick="getMyLocation()">📍 Get My Location</button>
+        <span id="location-status"></span>
+    </div>
+    
+    <div>
+        <input type="text" id="medicine-search" placeholder="Search medicine (optional)">
+        <button onclick="findTablets()">🔍 Find Tablets</button>
+    </div>
+    
+    <div id="results"></div>
+
+    <script>
+        let userLat, userLng;
+        
+        // Available tablets database
+        const availableTablets = {
+            "Care NGO": {
+                lat: 28.6139, lng: 77.2090, type: "ngo", address: "Delhi Main Branch",
+                tablets: [{medicine: "Paracetamol", quantity: 50, donor: "ABC12345"}]
+            },
+            "Health First Medical": {
+                lat: 28.6129, lng: 77.2295, type: "medical_store", address: "CP Delhi",
+                tablets: [{medicine: "Vitamin D", quantity: 30, donor: "XYZ67890"}]
+            },
+            "Hope Foundation": {
+                lat: 28.5355, lng: 77.3910, type: "ngo", address: "Noida Sector 15",
+                tablets: [{medicine: "Aspirin", quantity: 25, donor: "DEF33333"}]
+            },
+            "MedPlus Store": {
+                lat: 28.5244, lng: 77.1855, type: "medical_store", address: "Gurgaon",
+                tablets: []
+            }
+        };
+
+        function getMyLocation() {
+            // Set default location immediately
+            userLat = 28.6139;
+            userLng = 77.2090;
+            document.getElementById("location-status").innerHTML = "📍 Using default location (Delhi)";
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        userLat = position.coords.latitude;
+                        userLng = position.coords.longitude;
+                        document.getElementById("location-status").innerHTML = 
+                            `✅ GPS Location: ${userLat.toFixed(4)}, ${userLng.toFixed(4)}`;
+                        findTablets();
+                    },
+                    error => {
+                        document.getElementById("location-status").innerHTML = "📍 GPS failed - using Delhi location";
+                        findTablets();
+                    },
+                    { timeout: 5000, enableHighAccuracy: false }
+                );
+            }
+            
+            // Always find tablets with default location
+            setTimeout(() => findTablets(), 1000);
+        }
+
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371; // Earth radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                     Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                     Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function findTablets() {
+            // Ensure we have coordinates
+            if (!userLat || !userLng) {
+                userLat = 28.6139;
+                userLng = 77.2090;
+            }
+
+            const searchMedicine = document.getElementById("medicine-search").value.toLowerCase();
+            let results = [];
+
+            // Find tablets at each location
+            for (const [locationName, locationData] of Object.entries(availableTablets)) {
+                const distance = calculateDistance(userLat, userLng, locationData.lat, locationData.lng);
+                
+                locationData.tablets.forEach(tablet => {
+                    if (!searchMedicine || tablet.medicine.toLowerCase().includes(searchMedicine)) {
+                        results.push({
+                            location: locationName,
+                            address: locationData.address,
+                            type: locationData.type,
+                            distance: distance,
+                            medicine: tablet.medicine,
+                            quantity: tablet.quantity,
+                            donor: tablet.donor
+                        });
+                    }
+                });
+            }
+
+            // Sort by distance
+            results.sort((a, b) => a.distance - b.distance);
+
+            displayResults(results);
+        }
+
+        function displayResults(results) {
+            let html = '';
+            
+            if (results.length === 0) {
+                html = '<p>❌ No tablets found nearby. Try expanding your search area.</p>';
+            } else {
+                html = `<h3>📋 Found ${results.length} available tablet(s):</h3>`;
+                
+                results.forEach(result => {
+                    html += `
+                        <div class="tablet-card ${result.type}">
+                            <h4>💊 ${result.medicine} (${result.quantity} tablets)</h4>
+                            <p><strong>📍 Location:</strong> ${result.location}</p>
+                            <p><strong>🏠 Address:</strong> ${result.address}</p>
+                            <p class="distance"><strong>📏 Distance:</strong> ${result.distance.toFixed(1)} km away</p>
+                            <p><strong>🏥 Type:</strong> ${result.type.replace('_', ' ')}</p>
+                            <p><strong>👤 Donated by:</strong> ${result.donor}</p>
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById("results").innerHTML = html;
+        }
+
+        // Auto-start on page load
+        window.onload = function() {
+            getMyLocation();
+        };
+        
+        // Manual location input as backup
+        function useManualLocation() {
+            const lat = prompt("Enter latitude (e.g., 28.6139):");
+            const lng = prompt("Enter longitude (e.g., 77.2090):");
+            if (lat && lng) {
+                userLat = parseFloat(lat);
+                userLng = parseFloat(lng);
+                document.getElementById("location-status").innerHTML = 
+                    `📍 Manual location: ${userLat}, ${userLng}`;
+                findTablets();
+            }
+        }
+    </script>
+</body>
+</html>

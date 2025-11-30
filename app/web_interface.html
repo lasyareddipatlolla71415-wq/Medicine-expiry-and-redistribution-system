@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tablet Donation System</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .container { max-width: 600px; }
+        .location { border: 1px solid #ccc; padding: 10px; margin: 5px 0; }
+        .ngo { background-color: #e8f5e8; }
+        .medical_store { background-color: #e8f0ff; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Tablet Donation System</h2>
+        
+        <div>
+            <h3>Your Location</h3>
+            <button onclick="getLocation()">Get My Location</button>
+            <p id="location-status"></p>
+        </div>
+
+        <div>
+            <h3>Tablet Details</h3>
+            <input type="text" id="medicine-name" placeholder="Medicine Name" style="width: 200px;">
+            <input type="number" id="quantity" placeholder="Quantity" style="width: 100px;">
+            <button onclick="findNearestLocations()">Find Donation Centers</button>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let userLat, userLng;
+
+        // Sample locations
+        const locations = [
+            {name: "Care NGO", lat: 28.6139, lng: 77.2090, type: "ngo", address: "Delhi"},
+            {name: "Health First Medical", lat: 28.6129, lng: 77.2295, type: "medical_store", address: "CP Delhi"},
+            {name: "Hope Foundation", lat: 28.5355, lng: 77.3910, type: "ngo", address: "Noida"},
+            {name: "MedPlus Store", lat: 28.5244, lng: 77.1855, type: "medical_store", address: "Gurgaon"}
+        ];
+
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition);
+            } else {
+                document.getElementById("location-status").innerHTML = "Geolocation not supported";
+            }
+        }
+
+        function showPosition(position) {
+            userLat = position.coords.latitude;
+            userLng = position.coords.longitude;
+            document.getElementById("location-status").innerHTML = 
+                `Location found: ${userLat.toFixed(4)}, ${userLng.toFixed(4)}`;
+        }
+
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            return Math.sqrt(Math.pow(lat2-lat1, 2) + Math.pow(lng2-lng1, 2)) * 111;
+        }
+
+        function findNearestLocations() {
+            if (!userLat || !userLng) {
+                alert("Please get your location first");
+                return;
+            }
+
+            const medicine = document.getElementById("medicine-name").value;
+            const quantity = document.getElementById("quantity").value;
+
+            if (!medicine || !quantity) {
+                alert("Please enter medicine details");
+                return;
+            }
+
+            // Calculate distances and sort
+            const nearby = locations.map(loc => ({
+                ...loc,
+                distance: calculateDistance(userLat, userLng, loc.lat, loc.lng)
+            })).sort((a, b) => a.distance - b.distance);
+
+            const nearest = nearby[0];
+            const deliveryMethod = nearest.distance <= 5 ? "Self Delivery" : "Delivery Service";
+
+            let html = `
+                <h3>Donation Result</h3>
+                <div class="location ${nearest.type}">
+                    <strong>Selected: ${nearest.name}</strong><br>
+                    Type: ${nearest.type.replace('_', ' ')}<br>
+                    Address: ${nearest.address}<br>
+                    Distance: ${nearest.distance.toFixed(1)} km<br>
+                    Delivery: ${deliveryMethod}
+                </div>
+                
+                <h4>All Nearby Locations:</h4>
+            `;
+
+            nearby.forEach(loc => {
+                html += `
+                    <div class="location ${loc.type}">
+                        ${loc.name} (${loc.type.replace('_', ' ')}) - ${loc.distance.toFixed(1)} km
+                    </div>
+                `;
+            });
+
+            document.getElementById("results").innerHTML = html;
+        }
+    </script>
+</body>
+</html>

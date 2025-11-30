@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Prevent layout shifts */
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Fixed stat card dimensions */
+.stat-card {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+}
+
+/* Prevent content jumping */
+.content-card {
+  min-height: 200px;
+}
+
+/* Smooth transitions without layout shifts */
+.transition-all {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+/* Prevent scrollbar layout shifts */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
